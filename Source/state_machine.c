@@ -38,9 +38,6 @@ int batteryPercentage()
     battery_percentage;
 }
 
-can_filter_init(&can_filter);
-
-
 int batteryTemperature()
 {
     return (int)
