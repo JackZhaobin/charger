@@ -445,10 +445,16 @@ void uart_process_task(void *pvParameters) {
     // print_info("task1 \r\n");
   }
 }
-void sensor_process_task(void *pvParameters) {
+void led_process_task(void *pvParameters) {
   while (1) {
     vTaskDelay(pdMS_TO_TICKS(100));
     // print_info("task2 \r\n");
+  }
+}
+void charger_process_task(void *pvParameters) {
+  while (1) {
+    vTaskDelay(pdMS_TO_TICKS(100));
+    // print_info("task3 \r\n");
   }
 }
 bool system_components_init(void);
@@ -482,27 +488,34 @@ static const TaskConfig g_task_configs[TASK_TYPE_MAX] = {
     [TASK_TYPE_INIT_PROCESS] = {.type = TASK_TYPE_INIT_PROCESS,
                                 .task_func = inti_task,
                                 .name = "init_task",
-                                .stack_depth = configMINIMAL_STACK_SIZE + 512,
+                                .stack_depth = configMINIMAL_STACK_SIZE + 256,
                                 .priority = 4,
                                 .parameters = NULL},
     [TASK_TYPE_CAN_PROCESS] = {.type = TASK_TYPE_CAN_PROCESS,
                                .task_func = can_process_task,
                                .name = "can_task",
-                               .stack_depth = configMINIMAL_STACK_SIZE + 512,
+                               .stack_depth = configMINIMAL_STACK_SIZE + 128,
                                .priority = 3,
                                .parameters = NULL},
     [TASK_TYPE_UART_PROCESS] = {.type = TASK_TYPE_UART_PROCESS,
                                 .task_func = uart_process_task,
                                 .name = "uart_task",
-                                .stack_depth = configMINIMAL_STACK_SIZE + 512,
+                                .stack_depth = configMINIMAL_STACK_SIZE + 128,
                                 .priority = 2,
                                 .parameters = NULL},
-    [TASK_TYPE_SENSOR_PROCESS] = {.type = TASK_TYPE_SENSOR_PROCESS,
-                                  .task_func = sensor_process_task,
-                                  .name = "sensor_task",
-                                  .stack_depth = configMINIMAL_STACK_SIZE + 512,
-                                  .priority = 1,
-                                  .parameters = NULL}};
+    [TASK_TYPE_LED_PROCESS] = {.type = TASK_TYPE_LED_PROCESS,
+                               .task_func = led_process_task,
+                               .name = "sensor_task",
+                               .stack_depth = configMINIMAL_STACK_SIZE + 128,
+                               .priority = 1,
+                               .parameters = NULL},
+    [TASK_TYPE_CHARGER_PROCESS] = {.type = TASK_TYPE_CHARGER_PROCESS,
+                                   .task_func = charger_process_task,
+                                   .name = "charger_task",
+                                   .stack_depth =
+                                       configMINIMAL_STACK_SIZE + 128,
+                                   .priority = 1,
+                                   .parameters = NULL}};
 // 统一初始化函数
 bool system_components_init(void) {
   BaseType_t result;

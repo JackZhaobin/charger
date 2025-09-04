@@ -4,7 +4,7 @@
  * @Author: zhen.zhang@corenetic.ai
  * @Date: 2025-07-01 20:42:01
  * @LastEditors: zhen.zhang@corenetic.ai
- * @LastEditTime: 2025-09-04 16:59:22
+ * @LastEditTime: 2025-09-04 18:17:37
  * Copyright (C) 2024-2050 Corenetic Technology Inc All rights reserved.
  */
 /*
@@ -63,6 +63,29 @@ void can_process_task(void *pvParameters) {
         pdPASS) {
       CAN_receive_callback(&msg);
       // 处理CAN消息
+    }
+  }
+}
+
+void set_can_frame_fields(CanFrame *frame, uint8_t proto_type,
+                          uint8_t node_addr, uint8_t cmd_id, uint8_t ms,
+                          uint8_t reserved, uint8_t cnt, uint8_t dlc,
+                          const uint8_t *data, uint8_t is_remote) {
+  // 使用memset清零结构体，避免未初始化的位
+  memset(frame, 0, sizeof(CanFrame));
+
+  // 直接设置位域字段
+  frame->fields.proto_type = proto_type & 0x3F; // 确保不超过6位
+  frame->fields.node_addr = node_addr & 0x7F;   // 确保不超过7位
+  frame->fields.cmd_id = cmd_id & 0xFF;         // 确保不超过8位
+  frame->fields.ms = ms & 0x1;                  // 确保不超过1位
+  frame->fields.reserved = reserved & 0x3F;     // 确保不超过6位
+  frame->fields.cnt = cnt & 0x1;                // 确保不超过1位
+
+  // 复制数据
+  if (data && !is_remote) {
+    for (uint8_t i = 0; i < 8; i++) {
+      frame->data[i] = data[i];
     }
   }
 }

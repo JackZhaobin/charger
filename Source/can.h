@@ -4,7 +4,7 @@
  * @Author: zhen.zhang@corenetic.ai
  * @Date: 2025-07-01 20:42:01
  * @LastEditors: zhen.zhang@corenetic.ai
- * @LastEditTime: 2025-09-04 13:57:23
+ * @LastEditTime: 2025-09-04 18:16:57
  * Copyright (C) 2024-2050 Corenetic Technology Inc All rights reserved.
  */
 /*
@@ -95,6 +95,24 @@ typedef struct {
   }; // 联合体用于同时支持整体和按位访问
   uint8_t data[8]; // 数据字节 (最多8个字节)
 } CanFrame;
+
+typedef struct charger_status {
+  uint16_t run_time;             // 总运行时间,0x10e
+  float input_power;             // 输入功率,0x170
+  float input_frequency;         // 输入频率,0x171
+  float input_current;           // 输入电流,0x172
+  float output_power;            // 输出功率,0x173
+  float effictive;               // 效率,0x174
+  float output_voltage;          // 输出电压,0x175
+  float output_current_limit;    // 输出限流,0x176
+  uint16_t single_input_voltage; // 单相输入电压,0x178
+  float voltage_a;               // A相电压,0x179
+  float voltage_b;               // B相电压,0x17a
+  float voltage_c;               // C相电压,0x17b
+  float temperature;             // 温度,0x180
+  float output_current;          // 输出电流,0x182
+  uint8_t warring[6];            // 报警,0x183
+} charger_status_t;
 
 void CAN_set_node_id(uint8_t nodeID);
 void CAN_comm_loop(void);
