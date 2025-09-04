@@ -37,6 +37,5 @@ void DebugMon_Handler(void);
 /* this function handles PendSV exception */
 void PendSV_Handler(void);
 /* this function handles SysTick exception */
-void SysTick_Handler(void);
 void CAN0_RX0_IRQHandler(void);
 #endif /* GD32C10X_IT_H */

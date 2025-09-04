@@ -39,7 +39,7 @@
 /* Scheduling behaviour related definitions. **********************************/
 /******************************************************************************/
 
-#define configTICK_RATE_HZ                         ( 100U )
+#define configTICK_RATE_HZ                         ( 1000U )
 #define configUSE_PREEMPTION                       1
 #define configUSE_TIME_SLICING                     1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION    0
@@ -81,8 +81,8 @@
 /* Interrupt nesting behaviour configuration. *********************************/
 /******************************************************************************/
 
-#define configKERNEL_INTERRUPT_PRIORITY          0U
-#define configMAX_SYSCALL_INTERRUPT_PRIORITY     0U
+#define configKERNEL_INTERRUPT_PRIORITY          5U
+#define configMAX_SYSCALL_INTERRUPT_PRIORITY     5U
 #define configMAX_API_CALL_INTERRUPT_PRIORITY    0U
 
 /******************************************************************************/

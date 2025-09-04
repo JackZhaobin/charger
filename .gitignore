@@ -1,0 +1,69 @@
+# Keil 工程自动生成的文件
+*.bak
+*.ddk
+*.edk
+*.lst
+*.lnp
+*.mpf
+*.mpj
+*.obj
+*.omf
+*.opt
+*.plg
+*.rpt
+*.sct
+*.tmp
+*.uv2
+*.uv3
+*.uvopt
+#*.uvproj
+*.uvguix.*
+
+# 调试相关文件
+*.dep
+*.dni
+*.idb
+*.ilg
+*.lnk
+*.map
+*.mtb
+*.tdt
+
+# 构建输出目录
+Objects/
+Listings/
+RTE/
+
+
+# 其他临时文件
+*.crf
+*.d
+*.o
+*.out
+*.hex
+*.bin
+*.axf
+*.htm
+*.iex
+*.iex.d
+*.ddb
+*.adb
+*.edb
+*.htm
+*.iex
+*.iex.d
+*.ddb
+*.adb
+*.edb
+*.htm
+*.iex
+*.iex.d
+*.ddb
+*.adb
+*.edb
+*.log
+
+# 用户自定义路径（根据实际情况修改）
+# path/to/custom/output/
+MDK-ARM/JlinkLog.txt
+MDK-ARM/Smart_Hand_right_Smart_Hand_right_ External.jlink

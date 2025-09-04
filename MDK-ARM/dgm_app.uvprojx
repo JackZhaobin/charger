@@ -340,7 +340,7 @@
               <MiscControls>--c99</MiscControls>
               <Define>USE_STDPERIPH_DRIVER,GD32C10X,ARM_MATH_CM4,SYS_SUPPORT_OS</Define>
               <Undefine></Undefine>
-              <IncludePath>..\Source;..\CMSIS;..\CMSIS\GD\GD32C10x\Include;..\GD32C10x_standard_peripheral\Include;..\GD32C10x_usbfs_library\driver\Include;..\GD32C10x_usbfs_library\device\core\Include;..\GD32C10x_usbfs_library\device\class\cdc\Include;..\GD32C10x_usbfs_library\ustd\common;..\GD32C10x_usbfs_library\ustd\class\cdc;..\FreeRTOS\include;..\FreeRTOS;..\FreeRTOS\portable\RVDS\ARM_CM4F;..\Source</IncludePath>
+              <IncludePath>..\Source;..\CMSIS;..\CMSIS\GD\GD32C10x\Include;..\GD32C10x_standard_peripheral\Include;..\GD32C10x_usbfs_library\driver\Include;..\GD32C10x_usbfs_library\device\core\Include;..\GD32C10x_usbfs_library\device\class\cdc\Include;..\GD32C10x_usbfs_library\ustd\common;..\GD32C10x_usbfs_library\ustd\class\cdc;..\FreeRTOS\include;..\FreeRTOS;..\FreeRTOS\portable\RVDS\ARM_CM4F;..\SEGGER;..\Source</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -395,11 +395,6 @@
               <FilePath>..\Source\gd32c10x_it.c</FilePath>
             </File>
             <File>
-              <FileName>mc_task.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Source\mc_task.c</FilePath>
-            </File>
-            <File>
               <FileName>heap.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Source\heap.c</FilePath>
@@ -420,11 +415,6 @@
               <FilePath>..\Source\usr_config.c</FilePath>
             </File>
             <File>
-              <FileName>feetech_servo.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Source\feetech_servo.c</FilePath>
-            </File>
-            <File>
               <FileName>I2C.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Source\I2C.c</FilePath>
@@ -438,6 +428,11 @@
               <FileName>state_machine.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Source\state_machine.c</FilePath>
+            </File>
+            <File>
+              <FileName>can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Source\can.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -618,6 +613,21 @@
               <FileName>port.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\FreeRTOS\portable\RVDS\ARM_CM4F\port.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>SEGGER</GroupName>
+          <Files>
+            <File>
+              <FileName>SEGGER_RTT.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SEGGER\SEGGER_RTT.c</FilePath>
+            </File>
+            <File>
+              <FileName>SEGGER_RTT_printf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SEGGER\SEGGER_RTT_printf.c</FilePath>
             </File>
           </Files>
         </Group>
