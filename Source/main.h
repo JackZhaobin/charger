@@ -85,14 +85,21 @@ static inline uint32_t get_ms_since(uint32_t tick) {
 void Error_Handler(void);
 void delay_ms(const uint16_t ms);
 
+extern uint8_t battery_percentage;
+extern uint8_t battery_temperature;
+extern uint8_t battery_voltage;
+extern uint8_t battery_current;
+
 #ifdef __cplusplus
 }
 #endif
 
 // 消息队列类型枚举
 typedef enum {
-  QUEUE_TYPE_CAN,
-  QUEUE_TYPE_UART,
+  QUEUE_TYPE_CAN_TX,
+  QUEUE_TYPE_CAN_RX,
+  QUEUE_TYPE_UART_TX,
+  QUEUE_TYPE_UART_RX,
   QUEUE_TYPE_SENSOR,
   QUEUE_TYPE_MAX
 } QueueType;

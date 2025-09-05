@@ -4,7 +4,7 @@
  * @Author: zhen.zhang@corenetic.ai
  * @Date: 2025-07-01 20:42:01
  * @LastEditors: zhen.zhang@corenetic.ai
- * @LastEditTime: 2025-09-04 18:16:57
+ * @LastEditTime: 2025-09-05 15:38:20
  * Copyright (C) 2024-2050 Corenetic Technology Inc All rights reserved.
  */
 /*
@@ -37,51 +37,38 @@
 #define GET_NODE_ID(can_id) ((can_id & ID_NODE_BIT) >> 5)
 #define GET_CMD(can_id) (can_id & ID_CMD_BIT)
 
-typedef enum eCanCmd {
-  CAN_CMD_MOTOR_DISABLE = 0,
-  CAN_CMD_MOTOR_ENABLE,
+#define CHARGER_VOLTAGE_LIMIT 56.6f
+#define CHARGER_CURRENT_LIMIT (15.0f / 30.0f)
+#define CHARGER_PROTECT_voltage 57.6f
+#define CHARGER_CURRENT_10A (10.0f / 30.0f)
+#define CHARGER_CURRENT_25A (25.0f / 30.0f)
+#define CHARGER_VOLTAGE_54 54.0f
+#define CHARGER_VOLTAGE_56 56.0f
+#define CHARGER_VOLTAGE_57 57.0f
 
-  CAN_CMD_SET_TORQUE,
-  CAN_CMD_SET_VELOCITY,
-  CAN_CMD_SET_POSITION,
-
-  CAN_CMD_CALIB_START,
-  CAN_CMD_CALIB_REPORT,
-  CAN_CMD_CALIB_ABORT,
-
-  CAN_CMD_ANTICOGGING_START,
-  CAN_CMD_ANTICOGGING_REPORT,
-  CAN_CMD_ANTICOGGING_ABORT,
-
-  CAN_CMD_SET_HOME,
-  CAN_CMD_ERROR_RESET,
-  CAN_CMD_GET_STATUSWORD,
-  CAN_CMD_STATUSWORD_REPORT,
-
-  CAN_CMD_GET_VALUE_1,
-  CAN_CMD_GET_VALUE_2,
-
-  CAN_CMD_SET_CONFIG,
-  CAN_CMD_GET_CONFIG,
-  CAN_CMD_SAVE_ALL_CONFIG,
-  CAN_CMD_RESET_ALL_CONFIG,
-
-  CAN_CMD_SYNC,
-  CAN_CMD_HEARTBEAT,
-
-  CAN_CMD_GET_FW_VERSION = 28,
-
-  CAN_CMD_DFU_START,
-  CAN_CMD_DFU_DATA,
-  CAN_CMD_DFU_END,
-} tCanCmd;
+#define ADDR_RUN_TIME 0x10e
+#define ADDR_INPUT_POWER 0x170
+#define ADDR_INPUT_FREQUENCY 0x171
+#define ADDR_INPUT_CURRENT 0x172
+#define ADDR_OUTPUT_POWER 0x173
+#define ADDR_EFFICTIVE 0x174
+#define ADDR_OUTPUT_VOLTAGE 0x175
+#define ADDR_OUTPUT_CURRENT_LIMIT 0x176
+#define ADDR_SINGLE_INPUT_VOLTAGE 0x178
+#define ADDR_VOLTAGE_A 0x179
+#define ADDR_VOLTAGE_B 0x17a
+#define ADDR_VOLTAGE_C 0x17b
+#define ADDR_TEMPERATURE 0x180
+#define ADDR_OUTPUT_CURRENT 0x182
+#define ADDR_WARRING 0x183
 
 // CAN扩展帧ID域位域结构体 - 直接使用位域定义按位分布
 typedef struct {
-  uint32_t cnt : 1;        // 1bit: 后续是否有后续帧（最低位，第0位）
-  uint32_t reserved : 6;   // 6bits: 保留位（第1-6位）
-  uint32_t ms : 1;         // 1bit: 通讯帧的来源（第7位）
-  uint32_t cmd_id : 8;     // 8bits: 命令ID（第8-15位）
+  uint32_t cnt : 1;      // 1bit: 后续是否有后续帧（最低位，第0位）
+  uint32_t reserved : 6; // 6bits: 保留位（第1-6位）
+  uint32_t ms : 1;       // 1bit: 通讯帧的来源（第7位）
+  uint32_t cmd_id : 8; // 8bits: 命令ID（第8-15位）0x80：控制命令 0x81：配置命令
+                       // 0x82:查询命令 0x40:查询命令
   uint32_t node_addr : 7;  // 7bits: 节点地址（第16-22位）
   uint32_t proto_type : 6; // 6bits: 协议号类型（最高位，第23-28位）
   uint32_t unused : 3;     // 3bits: 未使用位（为了凑够32位）
@@ -95,6 +82,13 @@ typedef struct {
   }; // 联合体用于同时支持整体和按位访问
   uint8_t data[8]; // 数据字节 (最多8个字节)
 } CanFrame;
+typedef enum {
+  CHARGER_FORBIDON = 0,
+  CHARGER_LOW,
+  CHARGER_FAST,
+  CHARGER_FAST_MORE,
+  CHARGER_FULL
+} charger_mode_t;
 
 typedef struct charger_status {
   uint16_t run_time;             // 总运行时间,0x10e
@@ -121,4 +115,7 @@ void CAN_reset_tx_timeout(void);
 
 void CAN_receive_callback(CanFrame *frame);
 extern void can_process_task(void *pvParameters);
+void charger_process_task(void *pvParameters);
+extern charger_mode_t g_charger_mode;
+extern charger_status_t g_charger_status;
 #endif /* __CAN_H__ */

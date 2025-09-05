@@ -325,112 +325,30 @@ void uart3_send_data(uint8_t *data, uint16_t length) {
   }
 }
 
-#define UART3_RX_BUFFER_SIZE 5 // 定义接收缓冲区大小
-// 接收缓冲区
-uint8_t uart3_rx_buffer[UART3_RX_BUFFER_SIZE];
-volatile uint8_t uart3_rx_index = 0;   // 当前接收的字节索引
-volatile uint8_t uart3_data_ready = 0; // 数据接收完成标志
-uint8_t U3_Rx_Buf[20] = {0x00};
-uint8_t U3_Tx_Buf[20] = {0x00};
 uint8_t battery_percentage;
 uint8_t battery_temperature;
 uint8_t battery_voltage;
 uint8_t battery_current;
 
-uint8_t U3_Rx_Len = 0;
-uint8_t power_comm_flag = 0;
-
-int commu_dis_count = 0;
-
-// UART3 接收数据中断处理函数
-void UART3_IRQHandler(void) {
-  commu_dis_count = 0;
-
-  if (usart_interrupt_flag_get(UART3, USART_INT_FLAG_RBNE) != RESET) {
-    U3_Rx_Buf[U3_Rx_Len++] = usart_data_receive(UART3);
-    usart_interrupt_flag_clear(UART3, USART_INT_FLAG_RBNE);
-  }
-
-  if (usart_interrupt_flag_get(UART3, USART_INT_FLAG_IDLE) != RESET) {
-
-    //        for (uint8_t i = 0; i < U3_Rx_Len; i++) {
-    //            printf("0x%02x ", U3_Rx_Buf[i]);
-    //        }
-
-    if (U3_Rx_Buf[1] == 0x01) {
-      power_comm_flag = 1;
-    }
-    if (U3_Rx_Buf[2] == 0x01) {
-      battery_percentage = U3_Rx_Buf[0];
-    }
-    if (U3_Rx_Buf[2] == 0x02) {
-      battery_temperature = U3_Rx_Buf[0];
-    }
-    if (U3_Rx_Buf[2] == 0x03) {
-      battery_voltage = U3_Rx_Buf[0];
-    }
-    if (U3_Rx_Buf[2] == 0x04) {
-      battery_current = U3_Rx_Buf[0];
-    }
-
-    U3_Rx_Len = 0;
-    usart_data_receive(UART3);
-  }
-}
-
-// 获取接收到的数据
-uint8_t uart3_receive_data(uint8_t *buffer, uint16_t length) {
-  if (uart3_data_ready) {
-    for (uint16_t i = 0; i < length; i++) {
-      buffer[i] = uart3_rx_buffer[i];
-    }
-
-    uart3_data_ready = 0; // 清除数据接收完成标志
-    return 1;             // 返回接收成功标志
-  }
-
-  return 0; // 数据尚未准备好
-}
-
-int start_charging_flag = 0;
-
-void LedControllTask(void *pvParameters) {
-  int i;
-  while (1) {
-    if (start_charging_flag == 1) {
-      for (i = 0; i < 254; i += 2) {
-        set_ws2812_color(i, 255, 255);
-        vTaskDelay(30);
-      }
-      for (i = 254; i > 0; i -= 2) {
-        set_ws2812_color(i, 255, 255);
-        vTaskDelay(30);
-      }
-    }
-  }
-}
-
-void CommuTask(void *pvParameters) {
-  while (1) {
-    vTaskDelay(1000);
-    if (commu_dis_count == 5) {
-      power_comm_flag = 0;
-    }
-    commu_dis_count++;
-  }
-}
-
 QueueHandle_t g_queue_handles[QUEUE_TYPE_MAX] = {NULL};
 // 固定队列配置数组 - 作为系统配置的核心
 static const QueueConfig g_queue_configs[QUEUE_TYPE_MAX] = {
-    [QUEUE_TYPE_CAN] = {.type = QUEUE_TYPE_CAN,
-                        .queue_length = 10,
-                        .item_size = sizeof(CanFrame),
-                        .name = "can_queue"},
-    [QUEUE_TYPE_UART] = {.type = QUEUE_TYPE_UART,
-                         .queue_length = 8,
-                         .item_size = sizeof(uint8_t) * 32, // 32字节UART数据
-                         .name = "uart_queue"},
+    [QUEUE_TYPE_CAN_TX] = {.type = QUEUE_TYPE_CAN_TX,
+                           .queue_length = 10,
+                           .item_size = sizeof(CanFrame),
+                           .name = "can_queue"},
+    [QUEUE_TYPE_CAN_RX] = {.type = QUEUE_TYPE_CAN_RX,
+                           .queue_length = 20,
+                           .item_size = sizeof(CanFrame),
+                           .name = "can_queue"},
+    [QUEUE_TYPE_UART_TX] = {.type = QUEUE_TYPE_UART_TX,
+                            .queue_length = 8,
+                            .item_size = sizeof(uint8_t) * 32, // 32字节UART数据
+                            .name = "uart_queue"},
+    [QUEUE_TYPE_UART_RX] = {.type = QUEUE_TYPE_UART_RX,
+                            .queue_length = 8,
+                            .item_size = sizeof(uint8_t) * 32, // 32字节UART数据
+                            .name = "uart_queue"},
     [QUEUE_TYPE_SENSOR] = {.type = QUEUE_TYPE_SENSOR,
                            .queue_length = 15,
                            .item_size = sizeof(float) * 4, // 4个传感器数据
@@ -445,18 +363,7 @@ void uart_process_task(void *pvParameters) {
     // print_info("task1 \r\n");
   }
 }
-void led_process_task(void *pvParameters) {
-  while (1) {
-    vTaskDelay(pdMS_TO_TICKS(100));
-    // print_info("task2 \r\n");
-  }
-}
-void charger_process_task(void *pvParameters) {
-  while (1) {
-    vTaskDelay(pdMS_TO_TICKS(100));
-    // print_info("task3 \r\n");
-  }
-}
+
 bool system_components_init(void);
 void inti_task(void *pvParameters) {
   SEGGER_RTT_Init();
@@ -523,24 +430,17 @@ bool system_components_init(void) {
   // 初始化所有消息队列
   for (uint8_t i = 0; i < QUEUE_TYPE_MAX; i++) {
     const QueueConfig *cfg = &g_queue_configs[i];
-
-    // 创建队列
     QueueHandle_t queue = xQueueCreate(cfg->queue_length, cfg->item_size);
-
     if (queue == NULL) {
       print_info("queue %s create failed\n", cfg->name);
       return false; // 队列创建失败
     }
-
-    // 保存句柄
     g_queue_handles[i] = queue;
   }
 
   // 初始化所有任务
   for (uint8_t i = 1; i < TASK_TYPE_MAX; i++) {
     const TaskConfig *cfg = &g_task_configs[i];
-
-    // 创建任务
     result =
         xTaskCreate(cfg->task_func, cfg->name, cfg->stack_depth,
                     cfg->parameters, cfg->priority,
@@ -564,15 +464,6 @@ int main(void) {
               (TaskHandle_t *)&g_task_configs[0].handle // 保存任务句柄
   );
 
-  // xTaskCreate(ChargingTask, "ChargingTask", configMINIMAL_STACK_SIZE, NULL,
-  // 1,
-  //             NULL);
-  //  xTaskCreate(uart_process_task, "uart_process",
-  //  configMINIMAL_STACK_SIZE, NULL, 1, NULL); xTaskCreate(CAN_process_task,
-  //  "CAN_process", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
-  //  xTaskCreate(LedControllTask, "LEDControll", configMINIMAL_STACK_SIZE,
-  //  NULL, 1, NULL); xTaskCreate(CommuTask, "Commu", configMINIMAL_STACK_SIZE,
-  //  NULL, 1, NULL);
   //   启动调度器
   vTaskStartScheduler();
 }

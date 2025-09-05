@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "ws2812_led.h": "c",
+        "main.h": "c",
+        "can.h": "c"
+    }
+}
