@@ -4,7 +4,7 @@
  * @Author: zhen.zhang@corenetic.ai
  * @Date: 2025-07-01 20:42:01
  * @LastEditors: zhen.zhang@corenetic.ai
- * @LastEditTime: 2025-09-05 15:21:45
+ * @LastEditTime: 2025-09-08 14:34:19
  * Copyright (C) 2024-2050 Corenetic Technology Inc All rights reserved.
  */
 /*
@@ -298,6 +298,7 @@ void charger_process_task(void *pvParameters) {
 
   while (1) {
     switch (g_charger_mode) {
+      break;
     case CHARGER_FORBIDON:
       cmd_id = 0x80;
       addr = 0x100;
